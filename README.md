@@ -1,4 +1,4 @@
-# 💼 Sistema de Folha de Pagamento em Java
+# Felipe, Davi e Gustavo - Sistema de Folha de Pagamento
 
 ## 📌 Sobre o projeto
 Este projeto foi desenvolvido com o objetivo de simular um sistema simples de folha de pagamento em Java. A aplicação permite cadastrar funcionários, armazenar seus dados e calcular o salário final de acordo com o tipo de colaborador.
@@ -18,64 +18,41 @@ Desenvolver um sistema que permita:
 ---
 
 ## ⚙️ Funcionalidades
-O sistema possui as seguintes opções no menu:
+Textos iguais ao objeto interativo: **1–4** e **0 - Sair do Programa**.
 
-- `1` - Cadastrar Funcionário Padrão
-- `2` - Cadastrar Funcionário Comissionado
-- `3` - Cadastrar Funcionário Produção
-- `4` - Gerar Folha de Pagamento
-- `0` - Sair do Programa
+- `4` gera linha ”Total de pessoas cadastradas: …” e, para cada um: nome, matrícula, salário fixo e linhas específicas (Extras / vendas / comissão ou produtividade) e salário final.
 
 ---
 
-## 👥 Tipos de funcionários
+## 👥 Tipos de funcionários (objeto interativo / enunciado)
 
-### 1. Funcionário Padrão
-**Dados cadastrados:**
-- Nome
-- Matrícula
+Dados cadastrados de todos: **Nome** e **Matrícula**.  
+Salário fixo (base): **R$ 1.500,00** para todos — constante `SALARIO_BASE` em `Funcionario`.
 
-**Cálculo do salário:**
-- Salário fixo de **R$ 1.500,00**
-- Sem adicionais
+Menu:  
+`1` Padrão · `2` Comissionado · `3` Produção · `4` Folha · `0` Sair do programa.
 
----
-
-### 2. Funcionário Comissionado
-**Dados cadastrados:**
-- Nome
-- Matrícula
-- Valor total de vendas
-- Percentual de comissão
-
-**Cálculo do salário:**
-- Salário fixo de **R$ 1.500,00**
-- Comissão calculada sobre o valor das vendas
-
-**Exemplo:**
-- Vendas: `8000`
-- Comissão: `5%`
-- Comissão calculada: `400`
-- Salário final: `1900`
+### 1. Funcionário padrão
+- Apenas nome e matrícula. Recebe só o salário base.
 
 ---
 
-### 3. Funcionário Produção
-**Dados cadastrados:**
-- Nome
-- Matrícula
-- Quantidade de peças produzidas
-- Valor por peça
+### 2. Funcionário comissionado
+**Entradas (ordem):** nome, matrícula, valor das vendas, comissão percentual.
 
-**Cálculo do salário:**
-- Salário fixo de **R$ 1.500,00**
-- Valor adicional com base na produtividade
+Comissão: `vendas * percentual / 100`  
+Salário final: salário fixo + comissão.
 
-**Exemplo:**
-- Quantidade de peças: `150`
-- Valor por peça: `0,20`
-- Produtividade: `30,00`
-- Salário final: `1530,00`
+**Exemplo (folha modelo):** vendas `8000`, percentual `5` → comissão `400`, salário final `1900`.
+
+---
+
+### 3. Funcionário de produção
+**Entradas (ordem do objeto:** quantidade de peças → valor da peça.
+
+Produtividade (valor exibido na folha): `valorDaPeça × quantidade`.
+
+**Observação:** no PDF de exemplo aparece ”Produtividade: 15.0” para `150` peças e `0,20` por peça; numericamente esperado é `150 × 0,20 = 30`. Este código usa sempre a multiplicação.
 
 ---
 
@@ -104,22 +81,19 @@ Durante o desenvolvimento, foram utilizados os seguintes conceitos da linguagem 
 ---
 
 ## 🏗️ Estrutura do projeto
-O projeto possui duas classes principais:
+Todas as classes estão em `Main.java` (entrada da aplicação: `javac Main.java` / `java Main`).
 
 ### `Main`
-Responsável por:
-- exibir o menu;
-- ler os dados digitados pelo usuário;
-- cadastrar os funcionários;
-- gerar a folha de pagamento;
-- controlar a execução do sistema.
+- Menu conforme objeto interativo, `Scanner`, `ArrayList<Funcionario>`
+- Cadastros com validação (`do-while`) para valores negativos onde aplicável
 
 ### `Funcionario`
-Responsável por:
-- armazenar os dados de cada funcionário;
-- calcular os valores extras;
-- calcular o salário final;
-- identificar o tipo de funcionário.
+- Dados base: nome, matrícula, salário fixo (**R$ 1.500,00**)
+
+### Subclasses
+- **`FuncionarioPadrao`**: apenas o salário base
+- **`FuncionarioComissionado`**: comissão sobre vendas e salário final
+- **`FuncionarioProducao`**: bônus (`valor por peça × quantidade`) e salário final
 
 ---
 
@@ -159,17 +133,17 @@ Isso significa que:
 ---
 
 ## ✅ Regras do sistema
-- Todos os funcionários possuem salário fixo de **R$ 1.500,00**
-- O programa valida entradas inválidas, como números negativos
-- O sistema permite cadastrar quantos funcionários forem necessários
-- A folha de pagamento exibe todos os dados e o salário final de cada colaborador
+- Constante **R$ 1.500,00** (salário fixo conforme objeto interativo)
+- Validação de entradas negativas
+- `ArrayList` para todos os funcionários cadastrados
+- Opção **0** encerra sem mensagem obrigatória extra
 
 ---
 
 ## 👨‍💻 Integrantes
-- Nome do integrante 1
-- Nome do integrante 2
-- Nome do integrante 3
+- Felipe
+- Davi
+- Gustavo
 
 ---
 

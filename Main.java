@@ -1,223 +1,221 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-class Funcionario {
-    int matricula;
-    String nome;
-    int tipo; // 1 = padrão, 2 = comissionado, 3 = produção
-
-    double valorVendas;
-    double percentualComissao;
-
-    int quantidadePecas;
-    double valorPeca;
-
-    public Funcionario(int matricula, String nome, int tipo) {
-        this.matricula = matricula;
-        this.nome = nome;
-        this.tipo = tipo;
-    }
-
-    public double calcularExtra() {
-        switch (tipo) {
-            case 1:
-                return 0.0;
-            case 2:
-                return valorVendas * (percentualComissao / 100.0);
-            case 3:
-                return quantidadePecas * valorPeca;
-            default:
-                return 0.0;
-        }
-    }
-
-    public double calcularSalarioFinal() {
-        return Main.SALARIO_FIXO + calcularExtra();
-    }
-
-    public String descricaoExtra() {
-        switch (tipo) {
-            case 1:
-                return "Extras";
-            case 2:
-                return "Comissão";
-            case 3:
-                return "Produtividade";
-            default:
-                return "Extras";
-        }
-    }
-
-    public String descricaoTipo() {
-        switch (tipo) {
-            case 1:
-                return "Funcionário Padrão";
-            case 2:
-                return "Funcionário Comissionado";
-            case 3:
-                return "Funcionário Produção";
-            default:
-                return "Desconhecido";
-        }
-    }
-}
-
+/**
+ * Felipe, Davi e Gustavo - Sistema de Folha de Pagamento
+ */
 public class Main {
-    public static final double SALARIO_FIXO = 1500.0;
+    private final ArrayList<Funcionario> funcionarios = new ArrayList<>();
+    private final Scanner entrada = new Scanner(System.in);
 
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        ArrayList<Funcionario> funcionarios = new ArrayList<>();
+        int opcao = 0;
+        Main programa = new Main();
 
-        int opcao;
+        System.out.println("\nFelipe, Davi e Gustavo - Sistema de Folha de Pagamento");
 
         do {
-            System.out.println("\n===== SISTEMA DE FOLHA DE PAGAMENTO =====");
-            System.out.println("1 - Cadastrar Funcionário Padrão");
+            System.out.println("\n1 - Cadastrar Funcionário Padrão");
             System.out.println("2 - Cadastrar Funcionário Comissionado");
             System.out.println("3 - Cadastrar Funcionário Produção");
             System.out.println("4 - Gerar Folha de Pagamento");
             System.out.println("0 - Sair do Programa");
             System.out.print("Escolha uma opção: ");
-
-            opcao = sc.nextInt();
-            sc.nextLine(); // limpar buffer
+            opcao = programa.entrada.nextInt();
+            programa.entrada.nextLine();
 
             switch (opcao) {
+                case 0:
+                    break;
                 case 1:
-                    cadastrarFuncionarioPadrao(sc, funcionarios);
+                    programa.cadastrarPadrao();
                     break;
                 case 2:
-                    cadastrarFuncionarioComissionado(sc, funcionarios);
+                    programa.cadastrarComissionado();
                     break;
                 case 3:
-                    cadastrarFuncionarioProducao(sc, funcionarios);
+                    programa.cadastrarProducao();
                     break;
                 case 4:
-                    gerarFolhaPagamento(funcionarios);
-                    break;
-                case 0:
-                    System.out.println("Encerrando o programa...");
+                    programa.folhaPagamento();
                     break;
                 default:
-                    System.out.println("Opção inválida. Tente novamente.");
+                    System.out.println("Opção inválida.");
             }
-
         } while (opcao != 0);
 
-        sc.close();
+        programa.entrada.close();
     }
 
-    public static void cadastrarFuncionarioPadrao(Scanner sc, ArrayList<Funcionario> funcionarios) {
-        System.out.println("\n--- Cadastro de Funcionário Padrão ---");
+    private void cadastrarPadrao() {
+        int matricula;
 
-        System.out.print("Nome: ");
-        String nome = sc.nextLine();
+        System.out.print("\nNome: ");
+        String nome = entrada.nextLine();
 
-        System.out.print("Matrícula: ");
-        int matricula = sc.nextInt();
-        sc.nextLine();
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            entrada.nextLine();
+            if (matricula < 0) {
+                System.out.println("Matrícula inválida!");
+            }
+        } while (matricula < 0);
 
-        if (matricula < 0) {
-            System.out.println("Matrícula inválida.");
-            return;
-        }
-
-        Funcionario f = new Funcionario(matricula, nome, 1);
-        funcionarios.add(f);
-
-        System.out.println("Funcionário padrão cadastrado com sucesso!");
+        funcionarios.add(new FuncionarioPadrao(nome, matricula));
     }
 
-    public static void cadastrarFuncionarioComissionado(Scanner sc, ArrayList<Funcionario> funcionarios) {
-        System.out.println("\n--- Cadastro de Funcionário Comissionado ---");
+    private void cadastrarComissionado() {
+        int matricula;
+        double vendas;
+        int perc;
 
-        System.out.print("Nome: ");
-        String nome = sc.nextLine();
+        System.out.print("\nNome: ");
+        String nome = entrada.nextLine();
 
-        System.out.print("Matrícula: ");
-        int matricula = sc.nextInt();
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            if (matricula < 0) {
+                System.out.println("Matrícula inválida!");
+            }
+        } while (matricula < 0);
 
-        System.out.print("Informe valor das vendas: ");
-        double valorVendas = sc.nextDouble();
+        do {
+            System.out.print("Informe valor das vendas: ");
+            vendas = entrada.nextDouble();
+            if (vendas < 0) {
+                System.out.println("Valor inválido!");
+            }
+        } while (vendas < 0);
 
-        System.out.print("Informe comissão percentual: ");
-        double percentualComissao = sc.nextDouble();
-        sc.nextLine();
+        do {
+            System.out.print("Informe comissão percentual: ");
+            perc = entrada.nextInt();
+            if (perc < 0) {
+                System.out.println("Percentual inválido!");
+            }
+        } while (perc < 0);
 
-        if (matricula < 0 || valorVendas < 0 || percentualComissao < 0) {
-            System.out.println("Dados inválidos. Não são permitidos valores negativos.");
-            return;
-        }
-
-        Funcionario f = new Funcionario(matricula, nome, 2);
-        f.valorVendas = valorVendas;
-        f.percentualComissao = percentualComissao;
-
-        funcionarios.add(f);
-
-        System.out.println("Funcionário comissionado cadastrado com sucesso!");
+        entrada.nextLine();
+        funcionarios.add(new FuncionarioComissionado(nome, matricula, vendas, perc));
     }
 
-    public static void cadastrarFuncionarioProducao(Scanner sc, ArrayList<Funcionario> funcionarios) {
-        System.out.println("\n--- Cadastro de Funcionário Produção ---");
+    private void cadastrarProducao() {
+        int matricula;
+        int quantidade;
+        double valorPeca;
 
-        System.out.print("Nome: ");
-        String nome = sc.nextLine();
+        System.out.print("\nNome: ");
+        String nome = entrada.nextLine();
 
-        System.out.print("Matrícula: ");
-        int matricula = sc.nextInt();
+        do {
+            System.out.print("Matrícula: ");
+            matricula = entrada.nextInt();
+            if (matricula < 0) {
+                System.out.println("Matrícula inválida!");
+            }
+        } while (matricula < 0);
 
-        System.out.print("Informe qtde de peças: ");
-        int quantidadePecas = sc.nextInt();
+        do {
+            System.out.print("Informe qtde de peças: ");
+            quantidade = entrada.nextInt();
+            if (quantidade < 0) {
+                System.out.println("Quantidade inválida!");
+            }
+        } while (quantidade < 0);
 
-        System.out.print("Informe valor da peça: ");
-        double valorPeca = sc.nextDouble();
-        sc.nextLine();
+        do {
+            System.out.print("Informe valor da peça: ");
+            valorPeca = entrada.nextDouble();
+            if (valorPeca < 0) {
+                System.out.println("Valor inválido!");
+            }
+        } while (valorPeca < 0);
 
-        if (matricula < 0 || quantidadePecas < 0 || valorPeca < 0) {
-            System.out.println("Dados inválidos. Não são permitidos valores negativos.");
-            return;
-        }
-
-        Funcionario f = new Funcionario(matricula, nome, 3);
-        f.quantidadePecas = quantidadePecas;
-        f.valorPeca = valorPeca;
-
-        funcionarios.add(f);
-
-        System.out.println("Funcionário produção cadastrado com sucesso!");
+        entrada.nextLine();
+        funcionarios.add(new FuncionarioProducao(nome, matricula, quantidade, valorPeca));
     }
 
-    public static void gerarFolhaPagamento(ArrayList<Funcionario> funcionarios) {
-        System.out.println("\n===== FOLHA DE PAGAMENTO =====");
-
+    private void folhaPagamento() {
         if (funcionarios.isEmpty()) {
-            System.out.println("Nenhum funcionário cadastrado.");
+            System.out.println("\nTotal de pessoas cadastradas: 0");
             return;
         }
 
-        System.out.println("Total de pessoas cadastradas: " + funcionarios.size());
+        System.out.println("\nTotal de pessoas cadastradas: " + funcionarios.size());
 
         for (Funcionario f : funcionarios) {
-            double extra = f.calcularExtra();
-            double salarioFinal = f.calcularSalarioFinal();
-
-            System.out.println("\nTipo: " + f.descricaoTipo());
+            System.out.println();
             System.out.println("Nome: " + f.nome);
             System.out.println("Matrícula: " + f.matricula);
-            System.out.println("Salário Fixo: " + SALARIO_FIXO);
+            System.out.println("Salário Fixo: " + f.salarioFixo);
 
-            if (f.tipo == 2) {
-                System.out.println("Valor das vendas: " + f.valorVendas);
-                System.out.println("Percentual de comissão: " + f.percentualComissao + "%");
-            } else if (f.tipo == 3) {
-                System.out.println("Quantidade de peças: " + f.quantidadePecas);
-                System.out.println("Valor por peça: " + f.valorPeca);
+            if (f instanceof FuncionarioComissionado) {
+                FuncionarioComissionado c = (FuncionarioComissionado) f;
+                System.out.println("Valor total das vendas: " + c.vendasMes);
+                System.out.println("Percentual de comissão: " + c.percentualComissao);
+                System.out.println("Comissão: " + c.valorComissao);
+                System.out.println("Salário final: " + c.salarioFinal);
+            } else if (f instanceof FuncionarioProducao) {
+                FuncionarioProducao p = (FuncionarioProducao) f;
+                System.out.println("Quantidade de peças produzidas: " + p.quantidadeProduzida);
+                System.out.println("Valor da peça: " + p.valorPorPeca);
+                System.out.println("Produtividade: " + p.bonusProdutividade);
+                System.out.println("Salário final: " + p.salarioFinal);
+            } else {
+                System.out.println("Extras: " + 0.0);
+                System.out.println("Salário final: " + f.salarioFixo);
             }
-
-            System.out.println(f.descricaoExtra() + ": " + extra);
-            System.out.println("Salário final: " + salarioFinal);
         }
+    }
+}
+
+class Funcionario {
+    String nome;
+    int matricula;
+    static final double SALARIO_BASE = 1500.0;
+    double salarioFixo;
+
+    Funcionario(String nome, int matricula) {
+        this.nome = nome;
+        this.matricula = matricula;
+        this.salarioFixo = SALARIO_BASE;
+    }
+}
+
+class FuncionarioPadrao extends Funcionario {
+    FuncionarioPadrao(String nome, int matricula) {
+        super(nome, matricula);
+    }
+}
+
+class FuncionarioComissionado extends Funcionario {
+    double vendasMes;
+    int percentualComissao;
+    double valorComissao;
+    double salarioFinal;
+
+    FuncionarioComissionado(String nome, int matricula, double vendas, int perc) {
+        super(nome, matricula);
+        this.vendasMes = vendas;
+        this.percentualComissao = perc;
+        this.valorComissao = vendas * (perc / 100.0);
+        this.salarioFinal = this.salarioFixo + this.valorComissao;
+    }
+}
+
+class FuncionarioProducao extends Funcionario {
+    int quantidadeProduzida;
+    double valorPorPeca;
+    double bonusProdutividade;
+    double salarioFinal;
+
+    FuncionarioProducao(String nome, int matricula, int quantidadeProduzida, double valorPorPeca) {
+        super(nome, matricula);
+        this.quantidadeProduzida = quantidadeProduzida;
+        this.valorPorPeca = valorPorPeca;
+        this.bonusProdutividade = valorPorPeca * quantidadeProduzida;
+        this.salarioFinal = this.salarioFixo + this.bonusProdutividade;
     }
 }
